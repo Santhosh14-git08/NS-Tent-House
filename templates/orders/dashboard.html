@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Dashboard</h2>
+<p class="text-muted">Overview of your tent rental operations.</p>
+
+<div class="row g-3">
+
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6>Customers</h6>
+        <h3>{{ customers_count }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6>Orders</h6>
+        <h3>{{ orders_count }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- 💰 INCOME -->
+  <div class="col-md-3">
+    <div class="card shadow-sm border-success">
+      <div class="card-body">
+        <h6>Income</h6>
+        <h3 class="text-success">₹ {{ income }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- 👷 SALARY -->
+  <div class="col-md-3">
+    <div class="card shadow-sm border-danger">
+      <div class="card-body">
+        <h6>Salary</h6>
+        <h3 class="text-danger">₹ {{ salary }}</h3>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

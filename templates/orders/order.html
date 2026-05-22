@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Orders</h2>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="text-muted">
+        Showing {{ filter_range_label }} orders ({{ filter_range|default:"Monthly" }})
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'home' %}" class="btn btn-primary">Create New Order</a>
+        <form method="get" class="d-flex align-items-center gap-2 mb-0">
+            <label class="mb-0 small text-muted" for="order-range">Period:</label>
+            <select id="order-range" name="range" class="form-select form-select-sm" onchange="this.form.submit()">
+                {% for value,label in range_options %}
+                    <option value="{{ value }}" {% if value == filter_range %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-light">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Items</th>
+            <th>Price</th>
+            <th>Advance</th>
+            <th>Remaining</th>
+            <th>Order Date</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+            <th>Delete</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for o in orders %}
+        <tr>
+            <td>{{ o.id }}</td>
+            <td>{{ o.name }}</td>
+            <td>{{ o.phone }}</td>
+            <td>{{ o.address }}</td>
+            <td>{{ o.items }}</td>
+            <td>Rs {{ o.price }}</td>
+            <td>Rs {{ o.advance }}</td>
+            <td>
+                {% if o.remaining == 0 %}
+                    <span class="text-success">Rs 0</span>
+                {% else %}
+                    <span class="text-danger">Rs {{ o.remaining }}</span>
+                {% endif %}
+            </td>
+            <td>{{ o.order_date|date:"l, d M Y" }}</td>
+            <td>Rs {{ o.total_amount }}</td>
+            <td>
+                <form method="POST" action="{% url 'order-status' o.id %}" class="d-flex gap-1">
+                    {% csrf_token %}
+                    <button
+                        type="submit"
+                        name="status"
+                        value="pending"
+                        class="btn btn-sm {% if o.is_completed %}btn-outline-warning{% else %}btn-warning{% endif %}"
+                    >
+                        Pending
+                    </button>
+                    <button
+                        type="submit"
+                        name="status"
+                        value="completed"
+                        class="btn btn-sm {% if o.is_completed %}btn-success{% else %}btn-outline-success{% endif %}"
+                    >
+                        Complete
+                    </button>
+                </form>
+            </td>
+            <td>
+                <a href="{% url 'order-detail' o.id %}" class="btn btn-sm btn-primary">View Details</a>
+            </td>
+            <td>
+                <form method="post" action="{% url 'order-delete' o.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="12" class="text-center">No orders found</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

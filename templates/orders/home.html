@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Create New Order</h2>
+
+<form method="POST">
+    {% csrf_token %}
+    {{ customer_form.as_p }}
+    {{ order_form.as_p }}
+
+    <button class="btn btn-primary">Save & Add Items</button>
+</form>
+{% endblock %}

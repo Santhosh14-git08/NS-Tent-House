@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Add Items – {{ order.customer.name }}</h2>
+
+<form method="POST" class="mb-3">
+    {% csrf_token %}
+
+    {% if item_form.non_field_errors %}
+        <div class="alert alert-danger">
+            {{ item_form.non_field_errors }}
+        </div>
+    {% endif %}
+
+    {{ item_form.item_name }}
+    {% for error in item_form.item_name.errors %}
+        <div class="text-danger small mb-2">{{ error }}</div>
+    {% endfor %}
+
+    {{ item_form.quantity }}
+    {% for error in item_form.quantity.errors %}
+        <div class="text-danger small mb-2">{{ error }}</div>
+    {% endfor %}
+
+    {{ item_form.price }}
+    {% for error in item_form.price.errors %}
+        <div class="text-danger small mb-2">{{ error }}</div>
+    {% endfor %}
+
+    <button class="btn btn-success">Add Item</button>
+</form>
+
+<hr>
+
+<h5>Order Summary</h5>
+<p>Total: ₹{{ order.total_amount }}</p>
+<p>Advance: ₹{{ order.advance_paid }}</p>
+<p>Remaining: ₹{{ order.remaining_balance }}</p>
+
+<form method="POST" action="{% url 'complete-order' order.id %}">
+    {% csrf_token %}
+    <button class="btn btn-danger">Complete Order</button>
+</form>
+{% endblock %}

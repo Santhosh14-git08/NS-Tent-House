@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Financial Report</h2>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <p class="mb-1 text-muted">Period: {{ filter_range_label }}</p>
+        <form method="get" class="d-flex align-items-center gap-2">
+            <label class="text-muted mb-0" for="report-range">Show:</label>
+            <select id="report-range" name="range" class="form-select form-select-sm" onchange="this.form.submit()">
+                {% for value,label in range_options %}
+                    <option value="{{ value }}" {% if value == filter_range %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+    <div class="d-flex gap-3 flex-wrap">
+        <div class="card text-center shadow-sm p-3">
+    <p class="mb-1 text-muted">Revenue</p>
+    <h4 class="mb-0">Rs {{ revenue_total }}</h4>
+</div>
+<div class="card text-center shadow-sm p-3">
+    <p class="mb-1 text-muted">Expenses</p>
+    <h4 class="mb-0">Rs {{ expenses_total }}</h4>
+</div>
+<div class="card text-center shadow-sm p-3">
+    <p class="mb-1 text-muted">Salary</p>
+    <h4 class="mb-0">Rs {{ salary_total }}</h4>
+</div>
+</div>
+<div class="mb-4">
+    <div class="card shadow-sm text-center p-3" style="background: {% if profit_loss >= 0 %}rgba(16, 185, 129, 0.15){% else %}rgba(239, 68, 68, 0.15){% endif %}; border-color: transparent;">
+        <p class="text-muted mb-1">Profit / Loss</p>
+        <h3 class="{% if profit_loss >= 0 %}text-success{% else %}text-danger{% endif %} mb-0">Rs {{ profit_loss }}</h3>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Orders</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer</th>
+                                <th>Mobile</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                                <tr>
+                                    <td>{{ order.id }}</td>
+                                    <td>{{ order.customer.name }}</td>
+                                    <td>{{ order.customer.mobile }}</td>
+                                    <td>{{ order.order_date|date:"d M Y" }}</td>
+                                    <td>Rs {{ order.total_amount }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center">No orders found for this period.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Expenses</h5>
+                {% if expenses_missing %}
+                    <p class="text-danger">Expense table is not yet created. Run migrations before viewing this data.</p>
+                {% endif %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Category</th>
+                                <th>Name</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in expenses %}
+                                <tr>
+                                    <td>{{ expense.category }}</td>
+                                    <td>{{ expense.name }}</td>
+                                    <td>{{ expense.date|date:"d M Y" }}</td>
+                                    <td>Rs {{ expense.amount }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">No expenses logged yet.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

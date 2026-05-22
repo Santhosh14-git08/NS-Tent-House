@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Delete Expense</h2>
+<p>Category: {{ expense.category }}</p>
+<p>Name: {{ expense.name }}</p>
+<p>Amount: Rs {{ expense.amount }}</p>
+<form method="post">
+    {% csrf_token %}
+    <button class="btn btn-danger">Confirm Delete</button>
+    <a href="{% url 'expenses' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

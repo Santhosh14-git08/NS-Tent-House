@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Order Details</h2>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h5>Customer Details</h5>
+        <p><strong>Name:</strong> {{ order.customer.name }}</p>
+        <p><strong>Phone:</strong> {{ order.customer.mobile }}</p>
+        <p><strong>Address:</strong> {{ order.customer.address }}</p>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h5>Order Info</h5>
+        <p><strong>Order Date:</strong> {{ order.order_date|date:"l, d M Y" }}</p>
+        <p><strong>Return Date:</strong> {{ order.return_date|date:"l, d M Y" }}</p>
+        <p><strong>Status:</strong>
+            {% if order.is_completed %}
+                <span class="badge bg-success">Completed</span>
+            {% else %}
+                <span class="badge bg-warning text-dark">Pending</span>
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h5>Ordered Items</h5>
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Sub Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.item_name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>Rs {{ item.price }}</td>
+                    <td>Rs {{ item.sub_total }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5>Payment Summary</h5>
+        <p><strong>Total Amount:</strong> Rs {{ order.total_amount }}</p>
+        <p><strong>Advance Paid:</strong> Rs {{ order.advance_paid }}</p>
+        <p><strong>Remaining Balance:</strong>
+            {% if order.remaining_balance == 0 %}
+                <span class="text-success">Rs 0</span>
+            {% else %}
+                <span class="text-danger">Rs {{ order.remaining_balance }}</span>
+            {% endif %}
+        </p>
+
+        <hr>
+
+        <form method="POST" class="row g-2 align-items-end">
+            {% csrf_token %}
+            <div class="col-md-4">
+                <label for="{{ balance_form.remaining_balance.id_for_label }}" class="form-label">
+                    <strong>Edit Remaining Balance</strong>
+                </label>
+                {{ balance_form.remaining_balance }}
+                {% for error in balance_form.remaining_balance.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary">Update Balance</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<a href="{% url 'orders' %}" class="btn btn-secondary mt-3">Back to Orders</a>
+
+{% endblock %}
